@@ -1,11 +1,11 @@
-﻿#Requires -Version 5.1
+#Requires -Version 5.1
 <#
 .SYNOPSIS
-  yy-claude 免登录安装与首次初始化脚本（从 GitHub Releases 拉取最新版本并校验 SHA-256）。
+  Anonymous installer for yy-claude (downloads latest GitHub Release and verifies SHA-256).
 .EXAMPLE
   irm https://raw.githubusercontent.com/carroxaitech/yy-claude/main/install.ps1 | iex
 .EXAMPLE
-  & ([scriptblock]::Create((irm https://raw.githubusercontent.com/carroxaitech/yy-claude/main/install.ps1))) -Dir D:\Tools\yy-claude -WithTerminal
+  & ([scriptblock]::Create((irm https://raw.githubusercontent.com/carroxaitech/yy-claude/main/install.ps1))) -Dir D:\Apps\yy-claude
 #>
 param(
     [string]$Dir = (Join-Path $env:USERPROFILE 'yy-claude'),
@@ -24,34 +24,34 @@ function Wrap-Url([string]$Url) {
 }
 
 $manifestUrl = Wrap-Url "https://github.com/$Repo/releases/latest/download/latest.json"
-Write-Host "[yy-claude] 正在获取最新版本清单..." -ForegroundColor Cyan
+Write-Host "[yy-claude] Fetching latest release manifest..." -ForegroundColor Cyan
 $manifest = Invoke-RestMethod -Uri $manifestUrl -Headers @{ 'User-Agent' = 'yy-claude-installer' }
 $asset = if ($WithTerminal) { $manifest.assets.wt } else { $manifest.assets.standard }
 if (-not $asset -or -not $asset.url) {
-    throw "未在 latest.json 中找到匹配的发布包。"
+    throw "No matching release asset found in latest.json."
 }
 
-Write-Host ("[yy-claude] 版本 {0}：{1} ({2:N1} MB)" -f $manifest.version, $asset.name, ($asset.size / 1MB)) -ForegroundColor Green
+Write-Host ("[yy-claude] Version {0}: {1} ({2:N1} MB)" -f $manifest.version, $asset.name, ($asset.size / 1MB)) -ForegroundColor Green
 $tmpZip = Join-Path $env:TEMP ("yy-claude-" + [guid]::NewGuid().ToString('N') + ".zip")
 $tmpExtract = Join-Path $env:TEMP ("yy-claude-extract-" + [guid]::NewGuid().ToString('N'))
 
 try {
     $dlUrl = Wrap-Url $asset.url
-    Write-Host "[yy-claude] 正在下载..."
+    Write-Host "[yy-claude] Downloading..."
     Invoke-WebRequest -Uri $dlUrl -OutFile $tmpZip -UseBasicParsing
 
     if ($asset.sha256) {
         $actual = (Get-FileHash -LiteralPath $tmpZip -Algorithm SHA256).Hash.ToLower()
         if ($actual -ne $asset.sha256.ToLower()) {
-            throw "SHA-256 校验失败（期望 $($asset.sha256)，实际 $actual）"
+            throw "SHA-256 mismatch (expected $($asset.sha256), got $actual)"
         }
-        Write-Host "[yy-claude] SHA-256 校验通过" -ForegroundColor Green
+        Write-Host "[yy-claude] SHA-256 verified" -ForegroundColor Green
     }
 
     Expand-Archive -LiteralPath $tmpZip -DestinationPath $tmpExtract -Force
     New-Item -ItemType Directory -Force -Path $Dir | Out-Null
 
-    # 覆盖程序与模板，保护用户已有配置不被覆盖
+    # Update binaries & templates without overwriting existing user configs
     $protected = @(
         'launcher.config.ini',
         'data\config.json'
@@ -71,7 +71,7 @@ try {
         Copy-Item -LiteralPath $_.FullName -Destination $dest -Force
     }
 
-    # 首次安装自动从 .example 初始化实际配置文件
+    # Bootstrap real config files from .example templates on first install
     $cfgExample = Join-Path $Dir 'profiles\yy-claude.cfg.example'
     $cfgReal = Join-Path $Dir 'profiles\yy-claude.cfg'
     if ((Test-Path $cfgExample) -and -not (Test-Path $cfgReal)) {
@@ -84,11 +84,11 @@ try {
     }
 
     Write-Host ""
-    Write-Host "[yy-claude] 安装完成：$Dir" -ForegroundColor Green
-    Write-Host "下一步："
-    Write-Host "  1. 编辑 $cfgReal ，填入你的 API 地址（url）和 API Key（key）"
-    Write-Host "  2. 如需手机远程控制，编辑 $dockReal 或启动后按 h 填入 Hub 地址与令牌"
-    Write-Host "  3. 双击 $Dir\start.bat 启动；后续在菜单按 u 即可自动更新"
+    Write-Host "[yy-claude] Installed to: $Dir" -ForegroundColor Green
+    Write-Host "Next steps:"
+    Write-Host "  1. Edit $cfgReal and fill in your API url and key"
+    Write-Host "  2. (Optional) Edit $dockReal or press [h] in the menu to configure your remote Hub"
+    Write-Host "  3. Run $Dir\start.bat to start; press [u] in the menu anytime to self-update"
 } finally {
     Remove-Item -LiteralPath $tmpZip -Force -ErrorAction SilentlyContinue
     Remove-Item -LiteralPath $tmpExtract -Recurse -Force -ErrorAction SilentlyContinue
