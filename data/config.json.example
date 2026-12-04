@@ -1,0 +1,6 @@
+{
+  "hubUrl": "wss://dock.example.com/agent",
+  "deviceToken": "",
+  "linkedDirs": [],
+  "updateMirror": ""
+}

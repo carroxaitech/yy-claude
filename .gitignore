@@ -1,0 +1,8 @@
+core/
+data/config.json
+data/state/
+profiles/*.cfg
+launcher.config.ini
+temp/
+release/
+history/

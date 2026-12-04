@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "id": "yy-agent",
+  "name": "yy-claude",
+  "version": "1.3.0",
+  "exeName": "yy-agent.exe",
+  "windowTitle": "yy-claude",
+  "hubUrl": "wss://dock.example.com/agent",
+  "profile": {
+    "dir": "profiles",
+    "template": "templates/claudecode.tpl.json",
+    "defaultModel": "yy-claude",
+    "clearProxyEnv": true,
+    "keyLabel": "API Key"
+  },
+  "workDirs": {
+    "ini": "launcher.config.ini",
+    "defaultEntryLabel": "Agent 默认（不指定路径）"
+  },
+  "update": {
+    "coreRepo": "carroxaitech/claude-dock",
+    "productRepo": "carroxaitech/yy-claude",
+    "coreVersionRange": "^1.3.0"
+  },
+  "launcher": {
+    "closeAfterOpen": true
+  }
+}
