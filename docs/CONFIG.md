@@ -26,16 +26,12 @@ model = yy-claude
 {
   "hubUrl": "wss://dock.example.com/agent",
   "deviceToken": "your-hub-device-token",
-  "linkedDirs": [
-    "D:\\Docs"
-  ],
   "updateMirror": ""
 }
 ```
 
 - `hubUrl`：自托管 Hub 的 WebSocket 地址（`wss://<你的域名>/agent`）。
 - `deviceToken`：与 Hub 服务端 `DEVICE_TOKEN` 一致的接入令牌；留空时不影响本地启动，仅关闭手机网页远程能力。
-- `linkedDirs`：允许手机端「文件」抽屉浏览与下载的外部项目目录，也可在菜单按 `l` 管理。
 - `updateMirror`：可选 GitHub 下载镜像前缀（如 `https://mirror.example.com/`）；留空时，已配置有效 Hub 会自动优先经 Hub `/updates/` 鉴权中转拉取，否则直连 GitHub 并自动识别 Windows 系统代理。
 
 推荐直接双击 `start.bat` 按 `h` 交互填入 `hubUrl` 与 `deviceToken`，无需手动编辑 JSON。

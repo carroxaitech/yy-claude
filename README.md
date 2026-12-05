@@ -46,13 +46,12 @@ irm https://raw.githubusercontent.com/carroxaitech/yy-claude/main/install.ps1 | 
 | 键 | 作用 |
 |---|---|
 | `c` | 继续当前高亮目录的上一次会话（`--continue`） |
-| `l` | 管理手机端可见的外部关联目录 |
-| `h` | 配置远程 Hub 地址、设备令牌或更新镜像前缀 |
 | `u` | 检查并更新核心引擎（`claude-dock`）或产品配置（`yy-claude`） |
+| `m` | 绑定应用（配置 Telegram / 飞书机器人与绑定码） |
 | `q` | 显示手机配对二维码 |
 | `r` | 轮换手机访问链接（旧链接立即失效） |
+| `h` | 配置远程 Hub 地址、设备令牌或更新镜像前缀 |
 | `s` | 开启 / 关闭开机自启后台服务 |
-| `m` | 配置飞书 / Telegram 机器人与绑定码 |
 | `d` | 环境与连通性诊断 |
 
 ## 自动更新
