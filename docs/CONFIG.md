@@ -36,7 +36,7 @@ model = yy-claude
 - `hubUrl`：自托管 Hub 的 WebSocket 地址（`wss://<你的域名>/agent`）。
 - `deviceToken`：与 Hub 服务端 `DEVICE_TOKEN` 一致的接入令牌；留空时不影响本地启动，仅关闭手机网页远程能力。
 - `linkedDirs`：允许手机端「文件」抽屉浏览与下载的外部项目目录，也可在菜单按 `l` 管理。
-- `updateMirror`：可选 GitHub 下载镜像前缀（如 `https://mirror.example.com/`），国内网络直连慢时填写。
+- `updateMirror`：可选 GitHub 下载镜像前缀（如 `https://mirror.example.com/`）；留空时，已配置有效 Hub 会自动优先经 Hub `/updates/` 鉴权中转拉取，否则直连 GitHub 并自动识别 Windows 系统代理。
 
 推荐直接双击 `start.bat` 按 `h` 交互填入 `hubUrl` 与 `deviceToken`，无需手动编辑 JSON。
 
@@ -54,4 +54,6 @@ model = yy-claude
      - **版本管理与发布**：创建版本并发布。
   4. 在飞书给机器人发送 `/bind <绑定码>`。
 
-常用聊天指令：`/list`（切换会话）、`/new`（新建会话）、`/files` 或 `/f`（拉取产出文件）、`/get <序号或路径>`、`/esc`（打断）。也可以直接用自然语言让 Claude 查找并发送本机文件。
+常用聊天指令：`/list`（按会话短标题切换会话）、`/new`（新建会话）、`/files` 或 `/f`（拉取产出文件）、`/get <序号或路径>`、`/screen`（手动查看并操控终端界面）、`/menu`（快捷命令面板）、`/esc`（打断或退出弹窗）。
+
+所有 Claude Code 原生 `/` 命令（如 `/model`、`/usage`、`/status`、`/resume` 等）均可直接发送：弹出终端界面时自动转为 2×4 按键卡片原地刷新；界面内输入筛选文字可发 `>关键词`，直接发普通聊天文字会自动 `Esc` 退出界面继续对话。也可以直接用自然语言让 Claude 查找并发送本机文件。
