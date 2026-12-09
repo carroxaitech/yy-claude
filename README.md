@@ -38,8 +38,8 @@ irm https://raw.githubusercontent.com/carroxaitech/yy-claude/main/install.ps1 | 
    ```
 2. **填写远程服务配置（可选，用于手机浏览器）**：
    - 双击 `start.bat` 后按 `h` 交互录入自托管 Hub 地址（如 `wss://dock.example.com/agent`）与设备令牌，或直接编辑 `data/config.json`。
-   - 不填也能正常在本地启动 Claude Code。
-3. **启动**：双击 `start.bat`，用方向键或数字选择工作目录并回车。
+   - **纯本地秒开**：不填远程 Hub 且不启用聊天软件时，启动时不会拉起后台守护进程、也不阻塞检查更新，双击 `start.bat` 秒进菜单，关窗零残留。
+3. **启动与停止后台**：双击 `start.bat`，用方向键或数字选择工作目录并回车；若开启了远程功能后需要移动或删除程序目录，双击 **`stop.bat`** 即可一键停止后台服务。
 
 ## 菜单功能键
 
