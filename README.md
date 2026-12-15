@@ -1,68 +1,84 @@
+<div align="center">
+
 # yy-claude
 
-基于 [Claude Dock](https://github.com/carroxaitech/claude-dock) 核心构建的 Claude Code Windows 启动器。将 API 配置、预置模型列表与远程控制封装在一起，解包填好 Key 即可使用。
+A portable **Windows launcher for Claude Code** built on top of [Claude Dock](https://github.com/carroxaitech/claude-dock) — bundles isolated API profiles, preset models, instant pure-local startup, and optional mobile/IM remote control.
 
-- **隔离配置**：每个会话独立渲染临时 settings，不污染全局 `~/.claude` 配置，自动清除本地代理变量。
-- **固定默认模型与快捷切换**：每次启动强制回到默认模型，会话内输入 `/model` 可在预置列表间切换。
-- **手机与聊天软件远程接管**：接入自托管 Claude Dock Hub 后，可在手机浏览器（端到端加密）、飞书或 Telegram 查看进展、审批操作、双向收发文件，并可直接在聊天里让 Claude 查找并发送本机文件；发送任意 Claude Code 原生 `/` 命令（如 `/model`、`/usage`、`/resume`）时自动转为可交互终端卡片操控。
-- **按活跃端静默降噪**：在电脑或网页工作时，飞书零推送且点开聊天窗自动补齐近 3 轮历史；Telegram 静音落盘最终回复并自动注册原生命令菜单。
-- **双轨自更新**：核心引擎（`claude-dock`）与产品配置（`yy-claude`）支持分别检查和热更新，更新过程不覆盖本地 Key、Hub 令牌、工作目录与聊天凭据；已接入自托管 Hub 时自动优先经 Hub 中转拉取，未配 Hub 时自动识别 Windows 系统代理。
+[![Release](https://img.shields.io/github/v/release/carroxaitech/yy-claude?style=flat-square)](https://github.com/carroxaitech/yy-claude/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](LICENSE)
+[![Platform](https://img.shields.io/badge/Platform-Windows%20x64-lightgrey?style=flat-square)](#installation)
 
-## 首次获取（无需登录 GitHub）
+**English** | [简体中文](./README.zh-CN.md)
 
-**方式一：PowerShell 一行安装（推荐）**
+</div>
+
+---
+
+## Features
+
+- **Isolated Session Configs**: Renders temporary settings per session without polluting global `~/.claude`, and automatically clears conflicting proxy environment variables.
+- **Pinned Default Model & Quick Switching**: Starts cleanly with your default model every time, while allowing in-session switching via `/model`.
+- **Optional Mobile & IM Remote Control**: Connect to a self-hosted Claude Dock Hub to monitor progress, approve actions, and exchange files from Mobile Web (E2EE), Feishu (Lark), or Telegram — including proactive `send_file` and interactive 2×4 keypad cards for Claude Code `/` commands (`/model`, `/usage`, `/resume`).
+- **Smart Noise Reduction**: Stays quiet while you work on desktop/web; switches sessions in Telegram/Feishu with automatic last-2-Q&A history sync and `/close` support, plus native Telegram command menu.
+- **Dual-Track Self-Updates**: Update the core engine (`claude-dock`) and product config (`yy-claude`) independently without overwriting your API key, Hub token, workspaces, or chat credentials. Uses authenticated Hub relay when configured, or auto-detects Windows system proxy otherwise.
+
+## Installation
+
+*(No GitHub login required)*
+
+**Option 1: One-line PowerShell install (Recommended)**
 
 ```powershell
 irm https://raw.githubusercontent.com/carroxaitech/yy-claude/main/install.ps1 | iex
 ```
 
-若本机未安装 Windows Terminal，可拉取自带便携终端的 `-wt` 版本：
+Need bundled portable Windows Terminal Preview (`-wt`)?
 
 ```powershell
 & ([scriptblock]::Create((irm https://raw.githubusercontent.com/carroxaitech/yy-claude/main/install.ps1))) -Dir D:\yy-claude -WithTerminal
 ```
 
-**方式二：手动下载**
+**Option 2: Manual download**
 
-打开 [Releases](https://github.com/carroxaitech/yy-claude/releases/latest) 下载 `yy-claude-v*-win-x64.zip`（或 `-wt.zip`）并解压。
+Download `yy-claude-v*-win-x64.zip` (or `-wt.zip`) from [Releases](https://github.com/carroxaitech/yy-claude/releases/latest) and extract.
 
-## 配置与启动
+## Setup & Usage
 
-仓库和发布包只包含 `.example` 配置模板，首次运行会自动复制生成实际文件，后续更新不会覆盖。完整字段说明见 [docs/CONFIG.md](docs/CONFIG.md)。
+Releases only include `.example` templates. First launch automatically initializes real config files, and future updates never overwrite them. See [docs/CONFIG.md](docs/CONFIG.md) for full options.
 
-1. **填写 API 配置（必需）**：打开 `profiles/yy-claude.cfg`，填入你的 API 地址与 Key：
+1. **Configure API credentials (Required)**: Edit `profiles/yy-claude.cfg` with your API endpoint and key:
    ```ini
    url   = https://api.example.com
    key   = your-api-key
    model = yy-claude
    ```
-2. **填写远程服务配置（可选，用于手机浏览器）**：
-   - 双击 `start.bat` 后按 `h` 交互录入自托管 Hub 地址（如 `wss://dock.example.com/agent`）与设备令牌，或直接编辑 `data/config.json`。
-   - **纯本地秒开**：不填远程 Hub 且不启用聊天软件时，启动时不会拉起后台守护进程、也不阻塞检查更新，双击 `start.bat` 秒进菜单，关窗零残留。
-3. **启动与停止后台**：双击 `start.bat`，用方向键或数字选择工作目录并回车；若开启了远程功能后需要移动或删除程序目录，双击 **`stop.bat`** 即可一键停止后台服务。
+2. **Configure remote Hub (Optional, for Mobile Web)**:
+   - Double-click `start.bat`, press `h` to enter your self-hosted Hub URL (e.g., `wss://dock.example.com/agent`) and device token, or edit `data/config.json`.
+   - **Instant Pure-Local Mode**: If neither Hub nor IM bots are configured, `start.bat` skips daemon startup and blocking update checks — launching the menu instantly with zero background processes left behind.
+3. **Launch & Stop**: Double-click `start.bat`, pick a working directory with arrow keys or numbers and press Enter. To stop background services before moving or deleting the folder, double-click **`stop.bat`**.
 
-## 菜单功能键
+## Menu Hotkeys
 
-| 键 | 作用 |
-|---|---|
-| `c` | 继续当前高亮目录的上一次会话（`--continue`） |
-| `u` | 检查并更新核心引擎（`claude-dock`）或产品配置（`yy-claude`） |
-| `m` | 绑定应用（配置 Telegram / 飞书机器人与绑定码） |
-| `q` | 显示手机配对二维码 |
-| `r` | 轮换手机访问链接（旧链接立即失效） |
-| `h` | 配置远程 Hub 地址、设备令牌或更新镜像前缀 |
-| `s` | 开启 / 关闭开机自启后台服务 |
-| `d` | 环境与连通性诊断 |
+| Key | Action |
+| --- | --- |
+| `c` | Continue the last session in the highlighted directory (`--continue`) |
+| `u` | Check and apply updates for core (`claude-dock`) or product config (`yy-claude`) |
+| `m` | Bind IM apps (configure Telegram / Feishu bot & bind code) |
+| `q` | Show mobile Web pairing QR code |
+| `r` | Rotate mobile pairing link (immediately invalidates old links) |
+| `h` | Configure remote Hub URL, device token, or update mirror prefix |
+| `s` | Toggle Windows Startup autostart |
+| `d` | Run environment and connectivity diagnostics |
 
-## 自动更新
+## Auto-Updates
 
-启动菜单时会在后台检查新版本，有更新会在顶部提示。按 `u` 或命令行执行：
+Updates are checked in the background on launch and shown in the top banner. Press `u` in the menu or run via CLI:
 
 ```powershell
-.\core\yy-agent.exe update --check    # 仅检查
-.\core\yy-agent.exe update --all      # 更新核心与产品配置
-.\core\yy-agent.exe update --core     # 仅更新 claude-dock 核心引擎
-.\core\yy-agent.exe update --product  # 仅更新 yy-claude 模型与配置模板
+.\core\yy-agent.exe update --check    # Check only
+.\core\yy-agent.exe update --all      # Update both core and product config
+.\core\yy-agent.exe update --core     # Update claude-dock core engine only
+.\core\yy-agent.exe update --product  # Update yy-claude templates/models only
 ```
 
 ## License
